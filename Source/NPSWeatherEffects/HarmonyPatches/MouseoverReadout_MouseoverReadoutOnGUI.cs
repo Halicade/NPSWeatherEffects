@@ -89,7 +89,7 @@ internal class MouseoverReadout_MouseoverReadoutOnGUI
             if (watcher.doRiverFlooding) {
                 rect = new Rect(botLeft.x, UI.screenHeight - botLeft.y - num, 999f, 999f);
                 var labelFloodLevel =
-                    $"Current Flood level: {watcher.floodLevel} | Desired flood level: {watcher.GetRiverLevel()}";
+                    $"Current Flood level: {watcher.floodLevel} | Desired flood level: {watcher.GetRiverLevel(recalculateFloodCheck: false)}";
                 Widgets.Label(rect, labelFloodLevel);
                 num += 19f;
 

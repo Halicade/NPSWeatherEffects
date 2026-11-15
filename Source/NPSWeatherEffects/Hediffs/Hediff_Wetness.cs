@@ -56,13 +56,9 @@ public class Hediff_Wetness : HediffWithComps
         }
 
         if (storedWetness < 0 && Severity > 0.4 && pawn.IsHashIntervalTick(1000, delta)) {
+            Severity -= 0.1f;
             if (EffectSettings.allowPawnsPuddles) {
-                if (FilthMaker.TryMakeFilth(position, map, ThingDefOf.TKKN_FilthPuddle)) {
-                    Severity -= 0.1f;
-                }
-            }
-            else {
-                Severity -= 0.1f;
+                FilthMaker.TryMakeFilth(position, map, ThingDefOf.TKKN_FilthPuddle);
             }
         }
 

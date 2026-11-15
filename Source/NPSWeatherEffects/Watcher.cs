@@ -13,14 +13,14 @@ namespace NPSWeather;
 public class Watcher(Map map) : MapComponent(map), IDisposable
 {
     private const int HowManyRiverSteps = 6;
-    private const int HalfRiverSteps = HowManyRiverSteps / 2;
+    private const int HalfRiverSteps = 3;
 
     private const int BaseTideValue = 3;
     private int howManyTideSteps;
     private int savedHowManyTideSteps = -1;
 
     //Increment in the case of large scale changes that would affect currently generated maps
-    private const int CurrentRevision = 3;
+    private const int CurrentRevision = 4;
     private int savedRevision;
 
     //Every quarter hour
@@ -522,28 +522,37 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
     }
 
 
-    public int GetRiverLevel() {
+    public int GetRiverLevel(bool recalculateFloodCheck = true) {
         if (isRaining) {
             if (rainingPreviousFloodCheck) {
                 return HowManyRiverSteps;
             }
-
-            rainingPreviousFloodCheck = true;
+            if (recalculateFloodCheck) {
+                rainingPreviousFloodCheck = true;
+            }
         }
         else {
-            rainingPreviousFloodCheck = false;
+            if (recalculateFloodCheck) {
+                rainingPreviousFloodCheck = false;
+            }
         }
 
-        if (season == Season.Spring ||
-            (ModsConfig.OdysseyActive &&
-             (map.listerThings.AnyThingWithDef(RimWorld.ThingDefOf.SeasonalFlood) ||
-              map.listerThings.AnyThingWithDef(RimWorld.ThingDefOf.TorrentialRainFlood)))) {
+        if (ModsConfig.OdysseyActive &&
+            (map.listerThings.AnyThingWithDef(RimWorld.ThingDefOf.SeasonalFlood) ||
+             map.listerThings.AnyThingWithDef(RimWorld.ThingDefOf.TorrentialRainFlood))) {
             return HowManyRiverSteps;
         }
 
-        if (season == Season.Fall ||
-            map.gameConditionManager.ConditionIsActive(GameConditionDefOf.TKKN_Drought) ||
+        if (map.gameConditionManager.ConditionIsActive(GameConditionDefOf.TKKN_Drought) ||
             map.GameConditionManager.GetActiveCondition<GameCondition_Drought>() != null) {
+            return 0;
+        }
+
+        if (season == Season.Spring) {
+            return HowManyRiverSteps;
+        }
+
+        if (season == Season.Fall ) {
             return 0;
         }
 
@@ -552,9 +561,12 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
 
     private void DoRiverModify(bool force = false) {
         if (!force) {
-            if (!EffectSettings.doFloods || !doRiverFlooding || ticksWithModifier % RiverIntervalCheck != 0) {
+            if (!doRiverFlooding || ticksWithModifier % RiverIntervalCheck != 0) {
                 return;
             }
+        }
+        if (!EffectSettings.doFloods) {
+            return;
         }
 
         int calculatedRiver = GetRiverLevel();
@@ -564,8 +576,8 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
         }
 
         bool increaseFlood = floodLevel < calculatedRiver;
-        if (floodLevel == HowManyRiverSteps) {
-            floodLevel--;
+        if (floodLevel >= HowManyRiverSteps) {
+            floodLevel = HowManyRiverSteps - 1;
         }
 
         List<cellData> cellsToChange = riverCellsList[floodLevel];
@@ -1124,6 +1136,11 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
 
                 cellDataValue.currentTerrain = map.terrainGrid.TerrainAt(cellDataValue.locationIndex);
                 cellDataValue.setCurrentExtension();
+                cellDataValue.tideTerrainAt = MapGenUtility.ShallowOceanWaterTerrainAt(cellDataValue.location, map)
+                    ?.GetModExtension<TerrainWeatherReactions>()?.tideTerrain;
+                cellDataValue.riverTerrainAt = MapGenUtility.ShallowMovingWaterTerrainAt(cellDataValue.location, map)
+                    ?.GetModExtension<TerrainWeatherReactions>()?.riverTerrain;
+
                 cellDataValue.checkTerrainDry();
 
                 if (cellDataValue.weatherExtension?.holdFrost == true) {
@@ -1219,12 +1236,12 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
             }
             Log.Error("NPSWeatherEffects:  Biome: " + map.Biome +
                       (mutatorList.Length > 0 ? " Mutators: " + mutatorList : "") +
-                      "There was an error while rebuilding cells "+e);
+                      "There was an error while rebuilding cells " + e);
         }
         finally {
             Rand.PopState();
         }
-        
+
     }
 
     private void SpawnSpecialPlants(IntVec3 c) {
