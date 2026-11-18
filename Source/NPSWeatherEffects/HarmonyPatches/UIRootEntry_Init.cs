@@ -82,11 +82,6 @@ public static class UIRootEntry_Init
     }
 
     private static string getPatchNames(List<string> patches) {
-        StringBuilder patchNames = new StringBuilder();
-        foreach (string owner in patches) {
-            patchNames.Append(owner).Append(",\t");
-        }
-
-        return patchNames.ToString();
+        return string.Join(",\t", patches);
     }
 }

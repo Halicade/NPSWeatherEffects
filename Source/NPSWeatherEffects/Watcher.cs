@@ -180,7 +180,15 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
                 cellsToRainGrid.Clear();
             }
 
-            for (var i = 0; i < cellActionsPerTick; i++) {
+            if (map.Area != cellWeatherList.Count) {
+                Messages.Message("NPS_SizesDontMatch".Translate(), MessageTypeDefOf.RejectInput, false);
+                Log.Error(
+                    "The size of the map does not match the size of NPS weather effects internal list. Weather effects will stop. Please reset weather effects in settings. Stored area: " +
+                    mapArea + " List size: " + cellWeatherList.Count + " Actual area " + map.Area);
+                dontRunAnything = true;
+            }
+
+            for (int i = 0; i < cellActionsPerTick; i++) {
                 if (cycleIndex >= mapArea) {
                     cycleIndex = 0;
                 }
@@ -552,7 +560,7 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
             return HowManyRiverSteps;
         }
 
-        if (season == Season.Fall ) {
+        if (season == Season.Fall) {
             return 0;
         }
 
@@ -869,6 +877,16 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
             ticksWithModifier = Find.TickManager.TicksAbs;
             mapArea = map.Area;
             doCoast = map.TileInfo.IsCoastal;
+            if (!cellWeatherList.NullOrEmpty()) {
+                if (mapArea != cellWeatherList.Count) {
+                    Log.Warning(
+                        "NPSWeatherEffects: The size of the map does not match the size of NPS weather effects internal list. Weather effects are going to reset. "
+                        + " List size: " + cellWeatherList.Count + " Actual area " + mapArea);
+
+                    regenCellLists = true;
+                }
+            }
+
             SurfaceTile surfaceTile = (SurfaceTile)map.TileInfo;
             if (surfaceTile == null) {
                 Log.Error("NPSWeatherEffects: Looking for a river on a map that isn't a surface tile");

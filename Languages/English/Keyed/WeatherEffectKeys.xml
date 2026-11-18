@@ -156,6 +156,8 @@
     <NPS_removeEffects>Disable all effects</NPS_removeEffects>
     <NPS_removeEffects_text>Remove all effects on the current map and prevent new ones from taking effect:</NPS_removeEffects_text>
     <NPS_RemovalFinished>Weather effect removal has been completed</NPS_RemovalFinished>
+    
+    <NPS_SizesDontMatch>The size of the map does not match the size of NPS weather effects internal list. \nWeather effects will stop. Please reset weather effects in settings.</NPS_SizesDontMatch>
 
     <!-- @formatter:on -->
 </LanguageData>
