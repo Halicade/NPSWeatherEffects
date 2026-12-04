@@ -14,7 +14,7 @@ public static class PawnChecks
 
         TerrainDef terrain = pawn.Position.GetTerrain(pawn.MapHeld);
 
-        makePaths(pawn, watcher, map);
+        makePaths(pawn, watcher, map, terrain);
         makeWet(pawn, terrain, isRaining, map);
         if (pawn.HashOffsetTicks() % 300 == 0) {
             makeBreath(pawn, map);
@@ -120,7 +120,7 @@ public static class PawnChecks
     }
 
 
-    private static void makePaths(Pawn pawn, Watcher watcher, Map map) {
+    private static void makePaths(Pawn pawn, Watcher watcher, Map map, TerrainDef terrain) {
         if (!EffectSettings.doDirtPath) {
             return;
         }
@@ -139,7 +139,7 @@ public static class PawnChecks
 
         //pack down the soil only if the pawn is moving AND is in our colony
         if (pawn.IsColonist) {
-            cell.DoPack();
+            cell.DoPack(terrain);
         }
     }
 

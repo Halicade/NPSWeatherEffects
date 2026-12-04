@@ -346,9 +346,14 @@ public class cellData : IExposable
         }
     }
 
-    public void DoPack() {
-        var terrain = currentTerrain;
-        if (!TerrainTagUtil.CanBePacked.Contains(terrain)) {
+    public void DoPack(TerrainDef updatedTerrain) {
+        // Need to get the terrain from the pawn because it may have been cached and changed to something else.
+        if (currentTerrain != updatedTerrain) {
+            currentTerrain = updatedTerrain;
+            setCurrentExtension();
+        }
+        
+        if (!TerrainTagUtil.CanBePacked.Contains(currentTerrain)) {
             return;
         }
 
@@ -371,18 +376,18 @@ public class cellData : IExposable
             return;
         }
 
-        if (terrain == RimWorld.TerrainDefOf.Soil) {
+        if (currentTerrain == RimWorld.TerrainDefOf.Soil) {
             map.terrainGrid.SetTerrain(location, TerrainDefOf.TKKN_DirtPath);
             weatherExtension = null;
             packed = true;
         }
-        else if (terrain == RimWorld.TerrainDefOf.Sand) {
+        else if (currentTerrain == RimWorld.TerrainDefOf.Sand) {
             map.terrainGrid.SetTerrain(location, TerrainDefOf.TKKN_SandPath);
             weatherExtension = null;
             packed = true;
         }
-        else if (terrain.smoothedTerrain != null && howPacked > PackAtSmooth) {
-            map.terrainGrid.SetTerrain(location, terrain.smoothedTerrain);
+        else if (currentTerrain.smoothedTerrain != null && howPacked > PackAtSmooth) {
+            map.terrainGrid.SetTerrain(location, currentTerrain.smoothedTerrain);
             weatherExtension = null;
             packed = true;
             //Don't care about the packed level of smooth terrain
@@ -694,6 +699,8 @@ public class cellData : IExposable
 
 
     public void forceTerrainDry() {
+        isWet = false;
+        howWet = 0;
         if (driedTerrain == null) {
             return;
         }
@@ -704,14 +711,9 @@ public class cellData : IExposable
         else {
             map.terrainGrid.SetTerrain(location, driedTerrain);
         }
-
         currentTerrain = map.terrainGrid.TerrainAt(locationIndex);
-
-        //map.terrainGrid.SetTerrain(location, driedTerrain);
-        isWet = false;
-        howWet = 0;
-        driedTerrain = null;
         setCurrentExtension();
+        driedTerrain = null;
     }
 
     public void removeWetSand() {

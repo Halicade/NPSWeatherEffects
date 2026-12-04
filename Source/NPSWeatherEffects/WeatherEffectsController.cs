@@ -34,6 +34,7 @@ public class WeatherEffectsController : Mod
             foreach (var map in Find.Maps) {
                 var watcher = map.GetComponent<Watcher>();
                 watcher.validPawns.Clear();
+                watcher.mapChecks();
             }
         }
     }

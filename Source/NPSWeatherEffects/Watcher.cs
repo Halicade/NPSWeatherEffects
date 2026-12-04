@@ -253,13 +253,13 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
         return true;
     }
 
-    private void mapChecks() {
+    public void mapChecks() {
         //set up humidity
         outdoorTemp = map.mapTemperature.OutdoorTemp;
         currentRainRate = map.weatherManager.curWeather.rainRate;
         currentSnowRate = map.weatherManager.curWeather.snowRate;
         isSnowing = currentSnowRate > 0;
-        isRaining = !isSnowing && currentRainRate > 0;
+        isRaining = !isSnowing && currentRainRate > 0 && map.weatherManager.SandRate == 0;
         isPrecipitation = isSnowing || isRaining;
         /*
         var baseHumidity = (map.TileInfo.rainfall + 1) * (map.TileInfo.temperature + 1) *
@@ -1149,7 +1149,7 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
             foreach (cellData cellDataValue in cellWeatherList) {
                 cellDataValue.locationIndex = map.cellIndices.CellToIndex(cellDataValue.location);
                 cellDataValue.map = map;
-                cellDataValue.frostNoise = Mathf.Lerp(0.25f, 1f, frostNoise.GetValue(cellDataValue.location));
+                cellDataValue.frostNoise = Mathf.Lerp(0.35f, 1f, frostNoise.GetValue(cellDataValue.location));
                 cellDataValue.rainNoise = Mathf.Lerp(0.55f, 0.85f, wetnessNoise.GetValue(cellDataValue.location));
 
                 cellDataValue.currentTerrain = map.terrainGrid.TerrainAt(cellDataValue.locationIndex);
@@ -1324,7 +1324,7 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
         }
 
         isSnowing = map.weatherManager.SnowRate > 0;
-        isRaining = !isSnowing && map.weatherManager.RainRate > 0;
+        isRaining = !isSnowing && map.weatherManager.RainRate > 0 && map.weatherManager.SandRate == 0;
 
         foreach (var focusCell in cellWeatherList) {
             // Can the soil be null? I'm not really sure but Imma check it just in case
@@ -1360,6 +1360,12 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
                 if (!isSnowing && focusCell.temperature <= 1) {
                     if (focusCell.weatherExtension?.holdFrost == true) {
                         if (map.snowGrid.GetDepth(focusCell.location) == 0) {
+                            focusCell.frostLevel = focusCell.frostNoise;
+                            frostGridComponent.setDepth(focusCell.locationIndex, focusCell.frostNoise);
+                        }
+                    }
+                    else if (!EffectSettings.useMapTemperature) {
+                        if (focusCell.currentTerrain.holdSnowOrSand && map.snowGrid.GetDepth(focusCell.location) == 0) {
                             focusCell.frostLevel = focusCell.frostNoise;
                             frostGridComponent.setDepth(focusCell.locationIndex, focusCell.frostNoise);
                         }

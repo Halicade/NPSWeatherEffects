@@ -28,8 +28,8 @@ public class FrostGrid : MapComponent
     }
 
     public void addDepth(cellData cell, float depthToAdd) {
-        var num = cell.locationIndex;
-        var oldDepth = DepthGridDirect_Unsafe[num];
+        int num = cell.locationIndex;
+        float oldDepth = DepthGridDirect_Unsafe[num];
         if ((oldDepth <= 0f && depthToAdd <= 0f) ||
             (oldDepth >= 0.999f && depthToAdd > MaxDepth)) {
             return;
@@ -40,9 +40,9 @@ public class FrostGrid : MapComponent
             return;
         }
 
-        var newDepth = oldDepth + depthToAdd;
+        float newDepth = oldDepth + depthToAdd;
         newDepth = Mathf.Clamp(newDepth, 0f, cell.frostNoise);
-        var num4 = newDepth - oldDepth;
+        float num4 = newDepth - oldDepth;
         if (!(Mathf.Abs(num4) > 0.0001f)) {
             return;
         }
@@ -57,14 +57,15 @@ public class FrostGrid : MapComponent
             return;
         }
         
-
+        /*
+         I'm not sure how necessary this part is. Will add back if necessary for performance issues
         if (cell.frostLevel < 0.12) {
             DepthGridDirect_Unsafe[cell.locationIndex] = 0f;
             cell.frostLevel = 0;
             return;
-        }
+        }*/
 
-        var oldDepth = DepthGridDirect_Unsafe[cell.locationIndex];
+        float oldDepth = DepthGridDirect_Unsafe[cell.locationIndex];
         DepthGridDirect_Unsafe[cell.locationIndex] = 0;
         cell.frostLevel = 0;
         checkVisualOrPathCostChange(cell, oldDepth, 0);

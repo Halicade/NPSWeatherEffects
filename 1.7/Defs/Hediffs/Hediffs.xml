@@ -7,6 +7,7 @@
     <description>Level of liquid saturation</description>
     <label>wetness</label>
     <maxSeverity>1</maxSeverity>
+    <everCurableByItem>false</everCurableByItem>
     <stages>
       <li>
         <label>dry</label>
