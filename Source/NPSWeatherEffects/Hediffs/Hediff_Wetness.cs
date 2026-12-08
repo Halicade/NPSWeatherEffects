@@ -67,11 +67,11 @@ public class Hediff_Wetness : HediffWithComps
 
     private float wetnessRate() {
         //check if the pawn is in water
-        var terrain = position.GetTerrain(map);
-        if (terrain != null && TerrainTagUtil.NPS_Water.Contains(terrain)) {
+        TerrainDef terrain = position.GetTerrain(map);
+        if (terrain.NpsWater) {
             timeDrying = 0;
             //deep water gets them soaked.
-            if (TerrainTagUtil.NPS_DeepWater.Contains(terrain)) {
+            if (terrain.NpsDeepWater) {
                 if (Severity < 0.75f) {
                     Severity = 0.75f;
                 }

@@ -8,9 +8,6 @@ public class BiomeUtil
 {
     public static readonly Dictionary<BiomeDef, List<WeatherCommonalityRecord>> OriginalBiomeWeather = [];
 
-    public static readonly Dictionary<BiomeDef, List<PawnKindDef>> SpecialHerds = [];
-
-
     public static void InitializeDefaults() {
         List<BiomeDef> biomes = DefDatabase<BiomeDef>.AllDefsListForReading;
 
@@ -20,15 +17,7 @@ public class BiomeUtil
                 biome.baseWeatherCommonalities.CopyToList(records);
                 OriginalBiomeWeather.Add(biome, records);
             }
-
-            var seasonalSettingsExt = biome.GetModExtension<BiomeSeasonalSettings>();
-            if (seasonalSettingsExt == null) {
-                continue;
-            }
-
-            if (!seasonalSettingsExt.specialHerds.NullOrEmpty()) {
-                SpecialHerds.Add(biome, seasonalSettingsExt.specialHerds);
-            }
+            
         }
     }
 }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+    <!--
+    In testing I had a random moment where the tides made flooding error for some reason.
+    Haven't been able to replicate it, I'm just going to force high tide when it happens.
+    Hopefully prevents the error
+    -->
+
+    <Operation Class="PatchOperationAddModExtension">
+        <xpath>Defs/WeatherDef[defName="TorrentialRain"]</xpath>
+        <value>
+            <li Class="NPSWeather.TideConditions">
+                <tideFactor>100</tideFactor>
+                <tideOffset>100</tideOffset>
+            </li>
+        </value>
+    </Operation>
+
+</Patch>

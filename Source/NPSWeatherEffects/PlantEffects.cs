@@ -23,7 +23,7 @@ public class PlantEffects : Plant
         cachedMap = map;
         watcherComponent = cachedMap.GetComponent<Watcher>();
         frostComponent = cachedMap.GetComponent<FrostGrid>();
-        PlantReactionUtil.ApplyGraphicFrozen.TryGetValue(def, out effectsHolder);
+        effectsHolder = def.NpsPlantReactionEffects;
         hasAnyGraphic = effectsHolder?.weatherExtension != null;
         if (respawningAfterLoad) {
             verifyGraphics();
@@ -41,7 +41,7 @@ public class PlantEffects : Plant
         cachedMap = MapHeld;
         watcherComponent = cachedMap.GetComponent<Watcher>();
         frostComponent = cachedMap.GetComponent<FrostGrid>();
-        PlantReactionUtil.ApplyGraphicFrozen.TryGetValue(def, out effectsHolder);
+        effectsHolder = def.NpsPlantReactionEffects;
         hasAnyGraphic = effectsHolder != null;
         calculateGraphics();
     }

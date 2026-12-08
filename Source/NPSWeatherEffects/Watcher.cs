@@ -34,7 +34,7 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
 
 
     private BiomeSeasonalSettings biomeSettings;
-    private Dictionary<IntVec3, cellData> cellWeatherAffectsDict = new();
+    private Dictionary<IntVec3, cellData> cellWeatherAffectsDict = new Dictionary<IntVec3, cellData>();
     public FrozenDictionary<IntVec3, cellData> cellWeatherAffects;
     private List<cellData> cellWeatherList = [];
     private cellData activeCellData;
@@ -446,7 +446,7 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
                 if (EffectSettings.showFrostGrid) {
                     if (activeCellData.weatherExtension?.holdFrost == true) {
                         //handle frost based on snowing
-                        if (!roofed && currentSnowRate > 0.001f) {
+                        if (!roofed && isSnowing) {
                             //if it's snowing remove frost slowly
                             frostGridComponent.addDepth(activeCellData, currentSnowRate * -.01f);
                         }
@@ -660,6 +660,11 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
                 calculatedTide += conditionExtension.tideOffset;
                 calculatedTide *= conditionExtension.tideFactor;
             }
+        }
+        TideConditions mapWeather = map.weatherManager.curWeather.GetModExtension<TideConditions>();
+        if (mapWeather != null) {
+            calculatedTide += mapWeather.tideOffset;
+            calculatedTide *= mapWeather.tideFactor;
         }
 
         return Mathf.RoundToInt(Mathf.RoundToInt(calculatedTide) * tideFactor * BaseTideValue);
@@ -1087,7 +1092,7 @@ public class Watcher(Map map) : MapComponent(map), IDisposable
 
                                     TerrainDef bankCheckTerrain = map.terrainGrid.BaseTerrainAt(bankCheck);
                                     if (bottomTerrain == TerrainDefOf.TKKN_SandBeachWetSalt ||
-                                        TerrainTagUtil.NPS_Water.Contains(bankCheckTerrain)) {
+                                        bankCheckTerrain.NpsWater) {
                                         continue;
                                     }
 

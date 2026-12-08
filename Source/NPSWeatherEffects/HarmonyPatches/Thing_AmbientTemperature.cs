@@ -17,8 +17,7 @@ internal class Thing_AmbientTemperature
             }
 
             //check if we should have temperature affected by contact with terrain
-            TerrainTagUtil.AmbientTempReaction.TryGetValue(c.GetTerrain(map), out var reaction);
-            __result += reaction;
+            __result += c.GetTerrain(map).NpsAmbientTempReaction;
         }
     }
 }

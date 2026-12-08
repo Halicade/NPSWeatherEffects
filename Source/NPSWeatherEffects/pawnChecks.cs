@@ -54,7 +54,7 @@ public static class PawnChecks
         //drowning == immobile and in water
         if (!EffectSettings.allowPawnsDrowning) return false;
 
-        if (!TerrainTagUtil.NPS_Water.Contains(terrain) || !pawn.health.Downed) {
+        if (!terrain.NpsWater || !pawn.health.Downed) {
             return false;
         }
 
@@ -100,7 +100,7 @@ public static class PawnChecks
             }
         }
 
-        if (TerrainTagUtil.NPS_Water.Contains(currentTerrain)) {
+        if (currentTerrain.NpsWater) {
             isWet = true;
         }
 

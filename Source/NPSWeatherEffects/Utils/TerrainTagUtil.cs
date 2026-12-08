@@ -1,62 +1,45 @@
-﻿using System.Collections.Frozen;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Verse;
 
 namespace NPSWeather;
 
 public static class TerrainTagUtil
 {
-    private static readonly HashSet<TerrainDef> HashNPS_Water = [];
-    private static readonly HashSet<TerrainDef> HashNPS_DeepWater = [];
-    private static readonly HashSet<TerrainDef> HashLava = [];
-    private static readonly HashSet<TerrainDef> HashCanBePacked = [];
-    private static readonly HashSet<TerrainDef> HashRiver = [];
-
-    private static readonly Dictionary<TerrainDef, float> HashAmbientTempReaction = [];
-
-    public static FrozenSet<TerrainDef> NPS_Water = [];
-    public static FrozenSet<TerrainDef> NPS_DeepWater = [];
-    public static FrozenSet<TerrainDef> Lava = [];
-    public static FrozenSet<TerrainDef> CanBePacked = [];
-    public static FrozenSet<TerrainDef> NPS_River = [];
-    public static FrozenDictionary<TerrainDef, float> AmbientTempReaction = [];
 
     public static void InitializeTerrainTags() {
+        RimWorld.TerrainDefOf.Soil.NpsCanBePacked = true;
+        RimWorld.TerrainDefOf.Sand.NpsCanBePacked = true;
         List<TerrainDef> allTerrains = DefDatabase<TerrainDef>.AllDefsListForReading;
-        HashCanBePacked.Add(RimWorld.TerrainDefOf.Soil);
-        HashCanBePacked.Add(RimWorld.TerrainDefOf.Sand);
-        HashCanBePacked.Add(TerrainDefOf.TKKN_DirtPath);
-        HashCanBePacked.Add(TerrainDefOf.TKKN_SandPath);
 
         foreach (var terrain in allTerrains) {
             if (terrain.HasTag("NPS_Water") || terrain.IsWater) {
-                HashNPS_Water.Add(terrain);
+                terrain.NpsWater = true;
             }
 
             if (terrain.HasTag("NPS_DeepWater")) {
-                HashNPS_DeepWater.Add(terrain);
+                terrain.NpsDeepWater = true;
             }
 
 
             if (terrain.HasTag("Lava") || terrain.HasTag("TKKN_Lava")) {
-                HashLava.Add(terrain);
+                terrain.NpsIsLava = true;
             }
 
             if (terrain.smoothedTerrain != null) {
-                HashCanBePacked.Add(terrain);
+                terrain.NpsCanBePacked = true;
             }
 
             if (terrain.temporary) {
 
                 if (terrain.HasTag("NPS_River")) {
-                    HashRiver.Add(terrain);
+                    terrain.NpsRiver = true;
                 }
             }
 
             TerrainWeatherReactions weatherExtension = reverseGetModExtension(terrain);
             if (weatherExtension != null) {
                 if (weatherExtension.temperatureAdjust != 0) {
-                    HashAmbientTempReaction.Add(terrain, weatherExtension.temperatureAdjust);
+                    terrain.NpsAmbientTempReaction =  weatherExtension.temperatureAdjust;
                 }
 
                 if (weatherExtension.freezeTerrain?.temporary == false) {
@@ -89,20 +72,6 @@ public static class TerrainTagUtil
                 }
             }
         }
-
-        NPS_Water = HashNPS_Water.ToFrozenSet();
-        NPS_DeepWater = HashNPS_DeepWater.ToFrozenSet();
-        Lava = HashLava.ToFrozenSet();
-        CanBePacked = HashCanBePacked.ToFrozenSet();
-        NPS_River = HashRiver.ToFrozenSet();
-        AmbientTempReaction = HashAmbientTempReaction.ToFrozenDictionary();
-        // Don't need the original dicts
-        HashNPS_Water.Clear();
-        HashNPS_DeepWater.Clear();
-        HashLava.Clear();
-        HashCanBePacked.Clear();
-        HashRiver.Clear();
-        HashAmbientTempReaction.Clear();
     }
 
     /// <summary>

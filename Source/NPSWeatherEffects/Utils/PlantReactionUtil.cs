@@ -1,4 +1,4 @@
-﻿using System.Collections.Frozen;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using Verse;
@@ -7,7 +7,6 @@ namespace NPSWeather;
 
 public static class PlantReactionUtil
 {
-    public static FrozenDictionary<ThingDef, PlantEffectHolder> ApplyGraphicFrozen = [];
 
     public static void InitializePlantGraphics() {
         List<ThingDef> allPlants = DefDatabase<ThingDef>.AllDefsListForReading;
@@ -37,18 +36,17 @@ public static class PlantReactionUtil
 
     public static void updateDictionary() {
         EffectSettings.ActivePlants = 0;
-        EffectSettings.plantsEffects = EffectSettings.plantsEffects.OrderBy(x => x?.plant?.modContentPack?.Name)
-            .ThenBy(x => x?.plant?.label).ToList();
+        EffectSettings.plantsEffects =
+        [
+            .. EffectSettings.plantsEffects.OrderBy(x => x?.plant?.modContentPack?.Name, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(x => x?.plant?.label, StringComparer.OrdinalIgnoreCase)
+        ];
+        
 
-        var applyGraphicFor = new Dictionary<ThingDef, PlantEffectHolder>();
-
-        foreach (PlantEffectHolder pfh in EffectSettings.plantsEffects) {
-            if (pfh.PlantValid) {
-                applyGraphicFor.Add(pfh.plant, pfh);
-                EffectSettings.ActivePlants++;
-            }
+        foreach (var pfh in EffectSettings.plantsEffects.Where(pfh => pfh.PlantValid)) {
+            pfh.plant.NpsPlantReactionEffects = pfh;
+            EffectSettings.ActivePlants++;
         }
 
-        ApplyGraphicFrozen = applyGraphicFor.ToFrozenDictionary();
     }
 }

@@ -113,7 +113,7 @@ internal class MouseoverReadout_MouseoverReadoutOnGUI
 
             rect = new Rect(botLeft.x, UI.screenHeight - botLeft.y - num, 999f, 999f);
             var cellWetTags =
-                $"NPS_Wet {TerrainTagUtil.NPS_Water.Contains(currentTerrain)}NPS_Deep {TerrainTagUtil.NPS_DeepWater.Contains(currentTerrain)}";
+                $"NPS_Wet {currentTerrain.NpsWater} NPS_Deep {currentTerrain.NpsDeepWater}";
             Widgets.Label(rect, cellWetTags);
             num += 19f;
 

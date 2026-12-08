@@ -190,7 +190,7 @@ public class cellData : IExposable
         if (temperature > weatherExtension.freezeAt)
             return false;
 
-        if (TerrainTagUtil.NPS_River.Contains(currentTerrain)) {
+        if (currentTerrain.NpsRiver) {
             if (Rand.Value < 0.02f) {
                 map.terrainGrid.SetTempTerrain(location, weatherExtension.freezeTerrain);
                 setCurrentExtension();
@@ -352,8 +352,8 @@ public class cellData : IExposable
             currentTerrain = updatedTerrain;
             setCurrentExtension();
         }
-        
-        if (!TerrainTagUtil.CanBePacked.Contains(currentTerrain)) {
+
+        if (!currentTerrain.NpsCanBePacked) {
             return;
         }
 
@@ -401,16 +401,17 @@ public class cellData : IExposable
             if (currentTerrain == TerrainDefOf.TKKN_Lava) {
                 GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.TKKN_LavaRock), location, map);
             }
-            else if (currentTerrain == TerrainDefOf.TKKN_SandBeachWetSalt
-                     && !PawnKindUtil.CrabCritters.Empty()) {
+            else if (currentTerrain == TerrainDefOf.TKKN_SandBeachWetSalt &&
+                     !PawnKindUtil.CrabCritters.Empty() &&
+                     !map.wildAnimalSpawner.AnimalEcosystemFull) {
                 var animalToSpawn = PawnGenerator.GeneratePawn(PawnKindUtil.CrabCritters.RandomElement());
                 GenSpawn.Spawn(animalToSpawn, location, map);
             }
-            else if (TerrainTagUtil.NPS_Water.Contains(currentTerrain)) {
+            else if (currentTerrain.NpsWater) {
                 FleckMaker.WaterSplash(location.ToVector3(), map, 1, 1);
             }
         }
-        else if (Rand.Value < .04 && TerrainTagUtil.Lava.Contains(currentTerrain)) {
+        else if (Rand.Value < .04 && currentTerrain.NpsIsLava) {
             FleckMaker.ThrowSmoke(location.ToVector3(), map, 5);
         }
     }
@@ -436,8 +437,12 @@ public class cellData : IExposable
                 if (!checkTileValidForLoot()) {
                     return;
                 }
+                if (map.wildAnimalSpawner.AnimalEcosystemFull) {
+                    return;
+                }
 
                 if (!PawnKindUtil.BeachAnimals.Empty()) {
+
                     var animalToSpawn = PawnGenerator.GeneratePawn(PawnKindUtil.BeachAnimals.RandomElement());
                     GenSpawn.Spawn(animalToSpawn, location, map);
                 }
@@ -506,7 +511,7 @@ public class cellData : IExposable
 
     private bool checkTileValidForLoot() {
         // Looks weird if items spawn in the middle of a river
-        if (TerrainTagUtil.NPS_Water.Contains(currentTerrain)) {
+        if (currentTerrain.IsWater) {
             return false;
         }
 
@@ -647,7 +652,7 @@ public class cellData : IExposable
 
         if (weatherExtension?.freezeTerrain == null)
             return;
-        
+
         if (weatherExtension.optionalFreeze && !EffectSettings.doExtraIce)
             return;
 

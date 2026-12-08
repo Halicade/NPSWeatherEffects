@@ -24,7 +24,7 @@ public class FrostGrid : MapComponent
     }
     
     private bool canHaveFrost(cellData cell) {
-        return !TerrainTagUtil.NPS_Water.Contains(cell.currentTerrain);
+        return !cell.currentTerrain.NpsWater;
     }
 
     public void addDepth(cellData cell, float depthToAdd) {

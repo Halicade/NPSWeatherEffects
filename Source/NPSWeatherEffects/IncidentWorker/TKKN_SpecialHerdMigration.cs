@@ -17,19 +17,26 @@ public class TKKN_SpecialHerdMigration : IncidentWorker
         var target = parms.target;
         var map1 = (Map)target;
 
-        if (!BiomeUtil.SpecialHerds.TryGetValue(map1.Biome, out specialHerds)) {
-            return false;
+        List<PawnKindDef> specialHerdsInExtension = map1.Biome.GetModExtension<BiomeSeasonalSettings>()?.specialHerds;
+        if (specialHerdsInExtension != null) {
+            specialHerds = specialHerdsInExtension;
+            return tryFindAnimalKind(map1.Tile, out _) &&
+                   tryFindStartAndEndCells(map1, out _, out _);
         }
 
-        return tryFindAnimalKind(map1.Tile, out _) &&
-               tryFindStartAndEndCells(map1, out _, out _);
+        return false;
     }
 
     private bool tryFindAnimalKind(int tile, out PawnKindDef animalKind) {
-        var possibleAnimals = from k in DefDatabase<PawnKindDef>.AllDefs
+        List<PawnKindDef> possibleAnimals =
+        [
+            .. from k in DefDatabase<PawnKindDef>.AllDefs
             where specialHerds.Contains(k) && k.RaceProps.CanDoHerdMigration &&
                   Find.World.tileTemperatures.SeasonAndOutdoorTemperatureAcceptableFor(tile, k.race)
-            select k;
+            select k
+        ];
+        
+        
         if (possibleAnimals.Any()) {
             return possibleAnimals.TryRandomElementByWeight(x => x.race.GetStatValueAbstract(StatDefOf.Wildness),
                 out animalKind);

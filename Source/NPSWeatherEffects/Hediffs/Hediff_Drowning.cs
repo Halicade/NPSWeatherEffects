@@ -42,7 +42,7 @@ public class Hediff_Drowning : HediffWithComps
 
         TerrainDef terrain = position.GetTerrain(map);
 
-        if (!TerrainTagUtil.NPS_Water.Contains(terrain)) {
+        if (!terrain.NpsWater) {
             Severity -= 0.001f;
             return;
         }
